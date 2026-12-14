@@ -247,12 +247,17 @@
             <p class="code-label">projects/</p>
             <h2 data-i18n="projects.title">Proyectos</h2>
           </div>
-          <span class="section-count" data-i18n="projects.count">04 repositorios destacados</span>
+          <span class="section-count" id="projects-count" aria-live="polite">05 proyectos</span>
+        </div>
+
+        <div class="project-filters reveal" role="toolbar" aria-label="Filtrar proyectos por tecnología" data-i18n-aria="projects.filterAria">
+          <span class="project-filters-label" data-i18n="projects.filterLabel">filtrar por:</span>
+          <div class="project-filters-buttons" id="project-filters"></div>
         </div>
 
         <div class="project-grid">
 
-          <article class="project-card project-featured reveal">
+          <article class="project-card project-featured reveal" data-tech="PHP,MySQL">
             <div class="project-card-top">
               <span class="project-symbol">◆</span>
               <span class="project-type" data-i18n="projects.workshop.type">PRODUCCIÓN REAL · PINNED</span>
@@ -269,7 +274,7 @@
             </div>
           </article>
 
-          <a class="project-card reveal reveal-delay-2" href="https://grupotallerhd.eu/" target="_blank" rel="noopener noreferrer">
+          <a class="project-card reveal reveal-delay-2" data-tech="HTML,CSS,JavaScript" href="https://grupotallerhd.eu/" target="_blank" rel="noopener noreferrer">
             <div class="project-card-top">
               <span class="project-symbol">○</span>
               <span class="project-type">WEB</span>
@@ -286,7 +291,7 @@
             </div>
           </a>
 
-          <a class="project-card reveal reveal-delay-2" href="https://futchigol.netlify.app/" target="_blank" rel="noopener noreferrer">
+          <a class="project-card reveal reveal-delay-2" data-tech="Kotlin,Android" href="https://futchigol.netlify.app/" target="_blank" rel="noopener noreferrer">
             <div class="project-card-top">
               <span class="project-symbol">◇</span>
               <span class="project-type">ANDROID</span>
@@ -302,7 +307,7 @@
             </div>
           </a>
 
-          <article class="project-card reveal reveal-delay-1">
+          <article class="project-card reveal reveal-delay-1" data-tech="Kotlin,Android,Firebase">
             <div class="project-card-top">
               <span class="project-symbol">+</span>
               <span class="project-type" data-i18n="projects.todo.type">MÓVIL · FIREBASE</span>
@@ -318,7 +323,7 @@
             </div>
           </article>
 
-          <a class="project-card reveal reveal-delay-2" href="https://codegyms.netlify.app/" target="_blank" rel="noopener noreferrer">
+          <a class="project-card reveal reveal-delay-2" data-tech="Kotlin,Android,Firebase" href="https://codegyms.netlify.app/" target="_blank" rel="noopener noreferrer">
             <div class="project-card-top">
               <span class="project-symbol">◇</span>
               <span class="project-type">ANDROID</span>
@@ -329,7 +334,7 @@
             </p>
             <div class="project-footer">
               <div class="project-tags">
-                <span>Kotlin</span><span>Sockets</span>
+                <span>Kotlin</span><span>Firebase</span>
               </div>
             </div>
           </a>

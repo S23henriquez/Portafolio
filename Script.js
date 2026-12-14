@@ -76,7 +76,11 @@ const translations = {
     'exp.3.desc': 'Cloud Computing y Prompt Design in Vertex AI, con primeros pasos en inteligencia artificial aplicada.',
 
     'projects.title': 'Proyectos',
-    'projects.count': '04 repositorios destacados',
+    'projects.count': '{total} proyectos',
+    'projects.countFiltered': '{shown} de {total} proyectos · {tech}',
+    'projects.filterLabel': 'filtrar por:',
+    'projects.filterAria': 'Filtrar proyectos por tecnología',
+    'projects.filterAll': 'Todos',
     'projects.workshop.type': 'PRODUCCIÓN REAL · PINNED',
     'projects.workshop.title': 'Sistema de gestión de taller',
     'projects.workshop.desc': 'Plataforma web para gestionar clientes, vehículos, facturas, presupuestos y generación de PDFs. Utilizada en producción real.',
@@ -153,7 +157,11 @@ const translations = {
     'exp.3.desc': 'Cloud Computing and Prompt Design in Vertex AI, with first steps in applied artificial intelligence.',
 
     'projects.title': 'Projects',
-    'projects.count': '04 featured repositories',
+    'projects.count': '{total} projects',
+    'projects.countFiltered': '{shown} of {total} projects · {tech}',
+    'projects.filterLabel': 'filter by:',
+    'projects.filterAria': 'Filter projects by technology',
+    'projects.filterAll': 'All',
     'projects.workshop.type': 'LIVE IN PRODUCTION · PINNED',
     'projects.workshop.title': 'Workshop management system',
     'projects.workshop.desc': 'Web platform to manage customers, vehicles, invoices, quotes and PDF generation. Used daily in a real business.',
@@ -192,6 +200,7 @@ function applyLanguage(lang) {
   langToggle.setAttribute('aria-label', t('lang.aria'));
 
   updateThemeButton();
+  if (projectFiltersReady) updateProjectFilterTexts();
   store.set('lang', currentLang);
 }
 
@@ -247,6 +256,110 @@ const sectionObserver = new IntersectionObserver(entries => {
   });
 }, { rootMargin: '-35% 0px -55% 0px' });
 sections.forEach(section => sectionObserver.observe(section));
+
+/* ---------- Filtro de proyectos ---------- */
+// Con `var` (no let/const) para que applyLanguage() pueda leerla antes de llegar aquí sin errores de TDZ.
+var projectFiltersReady = false;
+
+const projectCards = [...document.querySelectorAll('.project-card[data-tech]')];
+const projectFiltersEl = document.getElementById('project-filters');
+const projectCountEl = document.getElementById('projects-count');
+let activeTech = ''; // '' = todos
+
+const pad2 = n => String(n).padStart(2, '0');
+const slugTech = name => name.trim().toLowerCase();
+const fillTemplate = (str, vars) => str.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+
+// Tecnologías de cada tarjeta y recuento por tecnología
+const cardTechs = new Map(projectCards.map(card => [
+  card,
+  card.dataset.tech.split(',').map(s => s.trim()).filter(Boolean)
+]));
+
+const techCounts = new Map(); // slug -> { name, count }
+cardTechs.forEach(techs => techs.forEach(name => {
+  const slug = slugTech(name);
+  const entry = techCounts.get(slug) || { name, count: 0 };
+  entry.count += 1;
+  techCounts.set(slug, entry);
+}));
+
+const sortedTechs = [...techCounts.entries()]
+  .sort(([, a], [, b]) => b.count - a.count || a.name.localeCompare(b.name));
+
+function createFilterButton(slug, label, count) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'filter-btn';
+  btn.dataset.filter = slug;
+  btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<span class="filter-name"></span><span class="filter-count"></span>';
+  btn.querySelector('.filter-name').textContent = label;
+  btn.querySelector('.filter-count').textContent = pad2(count);
+  btn.addEventListener('click', () => {
+    // Pulsar el filtro activo (o "Todos") vuelve a mostrar todo
+    setProjectFilter(slug === activeTech ? '' : slug);
+  });
+  return btn;
+}
+
+const allButton = createFilterButton('', t('projects.filterAll'), projectCards.length);
+projectFiltersEl.append(allButton, ...sortedTechs.map(([slug, { name, count }]) => createFilterButton(slug, name, count)));
+const filterButtons = [...projectFiltersEl.querySelectorAll('.filter-btn')];
+
+function updateProjectCount() {
+  const total = pad2(projectCards.length);
+  if (!activeTech) {
+    projectCountEl.textContent = fillTemplate(t('projects.count'), { total });
+    return;
+  }
+  const shown = pad2(projectCards.filter(card => !card.hidden).length);
+  const tech = techCounts.get(activeTech).name;
+  projectCountEl.textContent = fillTemplate(t('projects.countFiltered'), { shown, total, tech });
+}
+
+function updateProjectFilterTexts() {
+  allButton.querySelector('.filter-name').textContent = t('projects.filterAll');
+  updateProjectCount();
+}
+
+function syncFilterUrl() {
+  const url = new URL(window.location.href);
+  if (activeTech) {
+    url.searchParams.set('tech', activeTech);
+    url.hash = 'projects';
+  } else {
+    url.searchParams.delete('tech');
+  }
+  history.replaceState(history.state, '', url);
+}
+
+function setProjectFilter(slug, { updateUrl = true } = {}) {
+  activeTech = techCounts.has(slug) ? slug : '';
+
+  projectCards.forEach(card => {
+    const match = !activeTech || cardTechs.get(card).some(name => slugTech(name) === activeTech);
+    const wasHidden = card.hidden;
+    card.hidden = !match;
+    // Evita que una tarjeta filtrada se quede con opacity: 0 por la animación .reveal
+    // (sin filtro y sin haber estado oculta, se deja la animación normal de scroll)
+    if (match && (activeTech || wasHidden)) card.classList.add('is-visible');
+  });
+
+  filterButtons.forEach(btn =>
+    btn.setAttribute('aria-pressed', String(btn.dataset.filter === activeTech))
+  );
+
+  updateProjectCount();
+  if (updateUrl) syncFilterUrl();
+}
+
+// Filtro inicial desde la URL (?tech=kotlin)
+const initialTech = slugTech(new URLSearchParams(window.location.search).get('tech') || '');
+setProjectFilter(initialTech, { updateUrl: false });
+if (initialTech && !techCounts.has(initialTech)) syncFilterUrl(); // limpia un ?tech= inválido
+
+projectFiltersReady = true;
 
 /* ---------- Animaciones de aparición ---------- */
 const revealElements = document.querySelectorAll('.reveal');
