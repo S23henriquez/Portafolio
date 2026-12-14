@@ -90,6 +90,8 @@ const translations = {
     'projects.todo.type': 'MÓVIL · FIREBASE',
     'projects.todo.desc': 'Gestor de tareas con autenticación, Firestore y operaciones CRUD en tiempo real.',
     'projects.codegym.desc': 'Aplicación para aprender programación con lecciones, gamificación y soporte multilingüe con pequeños retos de código en cada lección y un sistema de puntuación y logros.',
+    'projects.battleship.type': 'ANDROID · MULTIJUGADOR',
+    'projects.battleship.desc': 'Hundir la flota para 3-4 jugadores en un océano compartido, con turnos en tiempo real sincronizados con Supabase. Proyecto DEVCHALLENGE 3 desarrollado con agentes de IA.',
 
     'contact.title': 'Hablemos',
     'contact.copy': '¿Tienes un proyecto, una oportunidad de prácticas o simplemente quieres saludar? Estoy disponible para conversar.',
@@ -171,6 +173,8 @@ const translations = {
     'projects.todo.type': 'MOBILE · FIREBASE',
     'projects.todo.desc': 'Task manager with authentication, Firestore and real-time CRUD operations.',
     'projects.codegym.desc': 'App for learning programming through lessons, gamification and multilingual support, with small coding challenges in every lesson and a points and achievements system.',
+    'projects.battleship.type': 'ANDROID · MULTIPLAYER',
+    'projects.battleship.desc': 'Battleship for 3-4 players on a shared ocean, with real-time turns synced through Supabase. DEVCHALLENGE 3 project built with AI agents.',
 
     'contact.title': "Let's talk",
     'contact.copy': 'Have a project, an internship opportunity or just want to say hi? I am happy to chat.',
